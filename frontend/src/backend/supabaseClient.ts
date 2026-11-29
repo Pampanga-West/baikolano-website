@@ -20,6 +20,7 @@ export interface SupabaseUserRow {
   role: "Superadmin" | "Admin" | "User"
   first_name: string | null
   last_name: string | null
+  empno?: string | null
   created_at: string
   updated_at: string
 }
@@ -132,6 +133,7 @@ export async function insertUserIntoSupabase(data: {
   blocked?: boolean
   firstName?: string
   lastName?: string
+  empno?: string | null
 }): Promise<SupabaseUserRow> {
   const hashedPassword = bcrypt.hashSync(data.password, 10)
   const now = new Date().toISOString()
@@ -144,6 +146,7 @@ export async function insertUserIntoSupabase(data: {
     blocked: Boolean(data.blocked),
     first_name: data.firstName?.trim() || null,
     last_name: data.lastName?.trim() || null,
+    empno: data.empno?.trim() || null,
     created_at: now,
     updated_at: now,
   }
@@ -169,6 +172,7 @@ export async function updateUserInSupabase(
     blocked: boolean
     first_name: string | null
     last_name: string | null
+    empno: string | null
   }>
 ): Promise<SupabaseUserRow> {
   const payload = {
@@ -188,6 +192,14 @@ export async function updateUserInSupabase(
   )
 
   return rows[0]
+}
+
+export async function linkUserToEmployeeInSupabase(
+  userId: string,
+  empno: string | null
+): Promise<boolean> {
+  await updateUserInSupabase(userId, { empno: empno ? empno.trim() : null })
+  return true
 }
 
 export async function deleteUserFromSupabase(id: string): Promise<void> {

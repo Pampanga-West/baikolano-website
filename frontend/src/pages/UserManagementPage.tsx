@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react"
+import { fetchEmployeesFromSupabase } from "../backend/supabaseClient"
 import Badge from "../components/Badge"
 import Button from "../components/Button"
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal"
@@ -51,6 +52,7 @@ export default function UserManagementPage({
   const [addPassword, setAddPassword] = useState("Temporary123!")
   const [addRole, setAddRole] = useState<Role>("User")
   const [addStatus, setAddStatus] = useState<AccountStatus>("ACTIVE")
+  const [addEmpno, setAddEmpno] = useState("")
   const [addLoading, setAddLoading] = useState(false)
 
   // Edit User Modal State
@@ -58,9 +60,13 @@ export default function UserManagementPage({
   const [editFirstName, setEditFirstName] = useState("")
   const [editLastName, setEditLastName] = useState("")
   const [editEmail, setEditEmail] = useState("")
+  const [editEmpno, setEditEmpno] = useState("")
   const [editRole, setEditRole] = useState<Role>("User")
   const [editStatus, setEditStatus] = useState<AccountStatus>("ACTIVE")
   const [editLoading, setEditLoading] = useState(false)
+
+  // Linked Employee List
+  const [employees, setEmployees] = useState<Array<{ empno: string; firstname?: string; lastname?: string }>>([])
 
   // Action in flight
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null)
@@ -102,6 +108,17 @@ export default function UserManagementPage({
   useEffect(() => {
     fetchUsers()
     fetchResetRequests()
+    fetchEmployeesFromSupabase({ status: "active" })
+      .then((rows) => {
+        setEmployees(
+          rows.map((r: any) => ({
+            empno: r.empno,
+            firstname: r.firstname,
+            lastname: r.lastname,
+          }))
+        )
+      })
+      .catch(() => {})
   }, [])
 
   const handleGenerateResetToken = async (req: PasswordResetRequest) => {
@@ -166,6 +183,7 @@ export default function UserManagementPage({
         firstName: addFirstName.trim(),
         lastName: addLastName.trim(),
         email: addEmail.trim(),
+        empno: addEmpno.trim() || null,
         password: addPassword.trim(),
         role: addRole,
         status: addStatus,
@@ -175,6 +193,7 @@ export default function UserManagementPage({
       setAddFirstName("")
       setAddLastName("")
       setAddEmail("")
+      setAddEmpno("")
       setAddPassword("Temporary123!")
       setAddRole("User")
       setAddStatus("ACTIVE")
@@ -196,6 +215,7 @@ export default function UserManagementPage({
       await userApi.updateUser(editingUser.id, {
         firstName: editFirstName.trim(),
         lastName: editLastName.trim(),
+        empno: editEmpno.trim() || null,
         email: editEmail.trim(),
         role: editRole,
         status: editStatus,
@@ -399,6 +419,7 @@ export default function UserManagementPage({
               <tr>
                 <th>Account</th>
                 <th>Email</th>
+                <th>Employee</th>
                 <th>Role</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -407,7 +428,7 @@ export default function UserManagementPage({
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: "center", padding: "32px 0" }}>
+                  <td colSpan={6} style={{ textAlign: "center", padding: "32px 0" }}>
                     <div className="module-loading">
                       <span></span>
                       Loading user accounts…
@@ -416,7 +437,7 @@ export default function UserManagementPage({
                 </tr>
               ) : filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ padding: "20px 0" }}>
+                  <td colSpan={6} style={{ padding: "20px 0" }}>
                     <EmptyState
                       query={search}
                       title={
@@ -478,6 +499,15 @@ export default function UserManagementPage({
                       </td>
                       <td>{u.email}</td>
                       <td>
+                        {u.empno ? (
+                          <span style={{ fontFamily: "monospace", fontWeight: 600, color: "var(--primary)" }}>
+                            {u.empno}
+                          </span>
+                        ) : (
+                          <span style={{ color: "var(--muted)", fontSize: "12px" }}>—</span>
+                        )}
+                      </td>
+                      <td>
                         <Badge kind={u.role.toLowerCase()}>{u.role.toUpperCase()}</Badge>
                       </td>
                       <td>
@@ -517,6 +547,7 @@ export default function UserManagementPage({
                                   setEditFirstName(u.firstName || "")
                                   setEditLastName(u.lastName || "")
                                   setEditEmail(u.email)
+                                  setEditEmpno(u.empno || "")
                                   setEditRole(u.role)
                                   setEditStatus(getUserStatus(u))
                                 }}
@@ -558,6 +589,7 @@ export default function UserManagementPage({
                                 setEditFirstName(u.firstName || "")
                                 setEditLastName(u.lastName || "")
                                 setEditEmail(u.email)
+                                setEditEmpno(u.empno || "")
                                 setEditRole(u.role)
                                 setEditStatus(getUserStatus(u))
                               }}
@@ -801,6 +833,26 @@ export default function UserManagementPage({
                 </div>
               </label>
             </div>
+
+            <div style={{ marginTop: "12px" }}>
+              <label className="field">
+                <span>Link Employee Profile (Optional)</span>
+                <div className="input-wrap">
+                  <select
+                    value={addEmpno}
+                    onChange={(e) => setAddEmpno(e.target.value)}
+                    style={selectStyle}
+                  >
+                    <option value="">-- No Employee Linked --</option>
+                    {employees.map((emp) => (
+                      <option key={emp.empno} value={emp.empno}>
+                        {emp.empno} — {[emp.firstname, emp.lastname].filter(Boolean).join(" ")}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </label>
+            </div>
           </form>
         </ModalShell>
       )}
@@ -875,6 +927,26 @@ export default function UserManagementPage({
                     <option value="ACTIVE">Active</option>
                     <option value="PENDING">Pending</option>
                     <option value="BLOCKED">Blocked</option>
+                  </select>
+                </div>
+              </label>
+            </div>
+
+            <div style={{ marginTop: "12px" }}>
+              <label className="field">
+                <span>Link Employee Profile (Optional)</span>
+                <div className="input-wrap">
+                  <select
+                    value={editEmpno}
+                    onChange={(e) => setEditEmpno(e.target.value)}
+                    style={selectStyle}
+                  >
+                    <option value="">-- No Employee Linked --</option>
+                    {employees.map((emp) => (
+                      <option key={emp.empno} value={emp.empno}>
+                        {emp.empno} — {[emp.firstname, emp.lastname].filter(Boolean).join(" ")}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </label>
