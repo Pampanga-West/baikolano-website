@@ -9,7 +9,6 @@
 - `S4-UIX-02`: Wireframes — Payment and Balance Screens
 - `S4-UIX-03`: Report Screens (7 Reports, Filters, Print / Save as PDF) and Audit-Viewer Design
 - `S4-UIX-04`: Hi-Fi Mockups and Developer Handoff Notes (`Hi-fi mockup 4.md`)
-- `S4-UIX-05`: Final UI Consistency and Usability Pass
 
 ---
 
