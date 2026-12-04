@@ -1601,4 +1601,62 @@ td, .entity-table td { border-color: #edf1f5; }
   color: #93c5fd !important;
 }
 
+/* Smooth Light/Dark Theme Toggle Transitions */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition:
+    background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important,
+    background 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important,
+    color 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important,
+    border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important,
+    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.theme-toggle-btn {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+  transform: scale(1.06);
+  color: var(--brand) !important;
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.92);
+}
+
+.theme-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: themeIconPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes themeIconPop {
+  0% {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.theme-card {
+  transition: transform 0.2s ease, border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
 
