@@ -31,3 +31,8 @@ frontend/node_modules/
 .env
 .env.local
 *.local
+
+# Backups
+backups/*
+!backups/.gitkeep
+

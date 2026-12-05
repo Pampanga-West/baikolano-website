@@ -149,12 +149,11 @@ export default function DashboardPage({
               {role === "Superadmin" && (
                 <Button
                   variant="secondary"
+                  icon="shield"
                   className="full manage-btn"
                   onClick={() => goToModule?.("audit")}
-                  style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6 }}
                 >
-                  <Icon name="shield" size={14} />
-                  <span>Audit log</span>
+                  Audit log
                 </Button>
               )}
             </div>

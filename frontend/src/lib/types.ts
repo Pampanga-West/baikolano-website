@@ -28,6 +28,7 @@ export type IconName =
   | "moon"
   | "package"
   | "plus"
+  | "refresh"
   | "report"
   | "search"
   | "settings"
@@ -42,6 +43,7 @@ export interface AuthUser {
   email: string
   firstName?: string
   lastName?: string
+  empno?: string | null
   role?: Role
   approvalStatus?: "PENDING" | "APPROVED"
   blocked?: boolean
@@ -70,6 +72,7 @@ export interface ManagedUser {
   name?: string
   firstName?: string
   lastName?: string
+  empno?: string | null
   email: string
   role: Role
   approvalStatus: "PENDING" | "APPROVED"
