@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { customerApi, rightsApi } from "../lib/api"
 import { useAuth } from "../contexts/AuthContext"
 import { fetchUserRightsFromSupabase } from "../backend/supabaseClient"
@@ -9,7 +9,9 @@ import ConfirmDeleteModal from "../components/ConfirmDeleteModal"
 import CustomerModal from "../components/CustomerModal"
 import EmptyState from "../components/EmptyState"
 import EntityControls from "../components/EntityControls"
+import SortableTh from "../components/SortableTh"
 import Stamp from "../components/Stamp"
+import { useSortedRows, useTableSort } from "../lib/useTableSort"
 import type { Customer, Role } from "../lib/types"
 
 const fallbackCustomers: Customer[] = [
@@ -257,7 +259,11 @@ export default function CustomersPage({ role }: { role: Role }) {
     return maxNum > 0 ? `C${String(maxNum + 1).padStart(4, "0")}` : "C0001"
   }, [customers])
 
-  const rows = useMemo(() => {
+  const { sortKey, sortDir, toggleSort } = useTableSort<
+    "custno" | "custname" | "address" | "payterm" | "status"
+  >()
+
+  const filteredRows = useMemo(() => {
     return customers.filter((row) => {
       if (!canViewInactive && row.is_deleted) return false
       if (canViewInactive && filter !== "all") {
@@ -271,6 +277,26 @@ export default function CustomersPage({ role }: { role: Role }) {
         .includes(q)
     })
   }, [customers, filter, canViewInactive, search])
+
+  const rows = useSortedRows(
+    filteredRows,
+    sortKey,
+    sortDir,
+    useCallback((row: Customer, key) => {
+      switch (key) {
+        case "custno":
+          return { value: row.custno, type: "string" }
+        case "custname":
+          return { value: row.custname, type: "string" }
+        case "address":
+          return { value: row.address, type: "string" }
+        case "payterm":
+          return { value: row.payterm, type: "string" }
+        case "status":
+          return { value: row.is_deleted ? "Inactive" : "Active", type: "string" }
+      }
+    }, [])
+  )
 
   const handleDelete = async (target: Customer) => {
     const recordLabel = `${target.custno} ${target.custname}`
@@ -390,13 +416,13 @@ export default function CustomersPage({ role }: { role: Role }) {
                 <table className="entity-table">
                   <thead>
                     <tr>
-                      <th>Cust No</th>
-                      <th>Customer Name</th>
-                      <th>Address</th>
-                      <th>Pay Terms</th>
+                      <SortableTh label="Cust No" sortKey="custno" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                      <SortableTh label="Customer Name" sortKey="custname" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                      <SortableTh label="Address" sortKey="address" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                      <SortableTh label="Pay Terms" sortKey="payterm" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
                       {showAudit && (
                         <>
-                          <th>Status</th>
+                          <SortableTh label="Status" sortKey="status" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
                           <th>Stamp</th>
                         </>
                       )}
