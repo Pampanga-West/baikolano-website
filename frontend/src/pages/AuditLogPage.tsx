@@ -177,12 +177,11 @@ export default function AuditLogPage() {
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Button
             variant="secondary"
+            icon="refresh"
             onClick={loadAuditLogs}
             disabled={loading}
-            style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
           >
-            <Icon name="refresh" size={14} />
-            <span>{loading ? "Refreshing..." : "Refresh"}</span>
+            {loading ? "Refreshing..." : "Refresh"}
           </Button>
           <div className="live-ledger">
             <i></i>

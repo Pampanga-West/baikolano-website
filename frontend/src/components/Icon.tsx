@@ -80,6 +80,12 @@ const iconPaths: Record<IconName, ReactNode> = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  refresh: (
+    <>
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <polyline points="21 3 21 9 15 9" />
+    </>
+  ),
   report: (
     <>
       <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />

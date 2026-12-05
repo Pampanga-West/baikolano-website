@@ -28,6 +28,7 @@ export type IconName =
   | "moon"
   | "package"
   | "plus"
+  | "refresh"
   | "report"
   | "search"
   | "settings"
