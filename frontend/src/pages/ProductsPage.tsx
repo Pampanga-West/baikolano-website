@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   fetchTableRowsFromSupabase,
   fetchUserRightsFromSupabase,
@@ -15,7 +15,9 @@ import EmptyState from "../components/EmptyState"
 import EntityControls from "../components/EntityControls"
 import ProductModal from "../components/ProductModal"
 import PriceHistoryModal from "../components/PriceHistoryModal"
+import SortableTh from "../components/SortableTh"
 import Stamp from "../components/Stamp"
+import { useSortedRows, useTableSort } from "../lib/useTableSort"
 import type { PriceHistoryRecord, Product, Role } from "../lib/types"
 
 const fallbackProducts: Product[] = [
@@ -354,7 +356,11 @@ export default function ProductsPage({ role }: { role: Role }) {
     return [activeCount, inactiveCount, products.length]
   }, [products])
 
-  const rows = useMemo(() => {
+  const { sortKey, sortDir, toggleSort } = useTableSort<
+    "prodcode" | "description" | "unit" | "price" | "status"
+  >()
+
+  const filteredRows = useMemo(() => {
     return products.filter((p) => {
       if (!canViewInactive && p.is_deleted) return false
       if (canViewInactive && filter !== "all") {
@@ -371,6 +377,26 @@ export default function ProductsPage({ role }: { role: Role }) {
       )
     })
   }, [products, filter, canViewInactive, search])
+
+  const rows = useSortedRows(
+    filteredRows,
+    sortKey,
+    sortDir,
+    useCallback((row: Product, key) => {
+      switch (key) {
+        case "prodcode":
+          return { value: row.prodcode, type: "string" }
+        case "description":
+          return { value: row.description, type: "string" }
+        case "unit":
+          return { value: row.unit, type: "string" }
+        case "price":
+          return { value: row.priceNum ?? row.price, type: "number" }
+        case "status":
+          return { value: row.is_deleted ? "Inactive" : "Active", type: "string" }
+      }
+    }, [])
+  )
 
   return (
     <div className="page module-page">
@@ -448,11 +474,11 @@ export default function ProductsPage({ role }: { role: Role }) {
               <table className="entity-table">
                 <thead>
                   <tr>
-                    <th>Prod Code</th>
-                    <th>Description</th>
-                    <th>Unit</th>
-                    <th>Current Price</th>
-                    {canViewInactive && <th>Status</th>}
+                    <SortableTh label="Prod Code" sortKey="prodcode" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                    <SortableTh label="Description" sortKey="description" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                    <SortableTh label="Unit" sortKey="unit" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                    <SortableTh label="Current Price" sortKey="price" activeKey={sortKey} sortDir={sortDir} defaultDir="desc" onSort={toggleSort} />
+                    {canViewInactive && <SortableTh label="Status" sortKey="status" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />}
                     {showAudit && <th>Stamp</th>}
                     <th>Actions</th>
                   </tr>

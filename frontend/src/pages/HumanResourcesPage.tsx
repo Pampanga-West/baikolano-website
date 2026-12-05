@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   checkDepartmentHasActiveReferences,
   checkJobHasActiveReferences,
@@ -23,6 +23,8 @@ import EmptyState from "../components/EmptyState"
 import EntityControls from "../components/EntityControls"
 import Icon from "../components/Icon"
 import ModalShell from "../components/ModalShell"
+import SortableTh from "../components/SortableTh"
+import { useSortedRows, useTableSort } from "../lib/useTableSort"
 import Stamp from "../components/Stamp"
 import type { Department, Employee, Job, Role } from "../lib/types"
 
@@ -189,7 +191,9 @@ function LookupTable({
     return [activeCount, inactiveCount, items.length]
   }, [items])
 
-  const rows = useMemo(
+  const { sortKey, sortDir, toggleSort } = useTableSort<"code" | "name" | "status">()
+
+  const filteredRows = useMemo(
     () =>
       items.filter((row) => {
         if (!isAdmin && row[2] === "Inactive") return false
@@ -200,6 +204,22 @@ function LookupTable({
         return `${row[0]} ${row[1]}`.toLowerCase().includes(q)
       }),
     [items, filter, isAdmin, search],
+  )
+
+  const rows = useSortedRows(
+    filteredRows,
+    sortKey,
+    sortDir,
+    useCallback((row: string[], key) => {
+      switch (key) {
+        case "code":
+          return { value: row[0], type: "string" }
+        case "name":
+          return { value: row[1], type: "string" }
+        case "status":
+          return { value: row[2], type: "string" }
+      }
+    }, [])
   )
 
   const handleDeleteClick = (row: string[]) => {
@@ -233,11 +253,11 @@ function LookupTable({
             <table className="entity-table">
               <thead>
                 <tr>
-                  <th>{title} Code</th>
-                  <th>{tab === "jobs" ? "Description" : "Department Name"}</th>
+                  <SortableTh label={`${title} Code`} sortKey="code" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                  <SortableTh label={tab === "jobs" ? "Description" : "Department Name"} sortKey="name" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
                   {isAdmin && (
                     <>
-                      <th>Status</th>
+                      <SortableTh label="Status" sortKey="status" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
                       <th>Stamp</th>
                       <th>Actions</th>
                     </>
@@ -1093,7 +1113,11 @@ export default function HumanResourcesPage({ role }: { role: Role }) {
     return [activeCount, inactiveCount, employees.length]
   }, [employees])
 
-  const rows = useMemo(
+  const { sortKey: empSortKey, sortDir: empSortDir, toggleSort: toggleEmpSort } = useTableSort<
+    "empno" | "lastname" | "firstname" | "department" | "job" | "gender" | "birthdate" | "hiredate" | "sepdate" | "status"
+  >()
+
+  const filteredRows = useMemo(
     () =>
       employees.filter((row) => {
         if (!isAdmin && row[7] === "Inactive") return false
@@ -1120,6 +1144,36 @@ export default function HumanResourcesPage({ role }: { role: Role }) {
         return textToSearch.includes(q)
       }),
     [employees, filter, isAdmin, search],
+  )
+
+  const rows = useSortedRows(
+    filteredRows,
+    empSortKey,
+    empSortDir,
+    useCallback((row: string[], key) => {
+      switch (key) {
+        case "empno":
+          return { value: row[0], type: "string" }
+        case "lastname":
+          return { value: row[1], type: "string" }
+        case "firstname":
+          return { value: row[2], type: "string" }
+        case "department":
+          return { value: row[11], type: "string" }
+        case "job":
+          return { value: row[12], type: "string" }
+        case "gender":
+          return { value: row[3], type: "string" }
+        case "birthdate":
+          return { value: row[4], type: "date" }
+        case "hiredate":
+          return { value: row[5], type: "date" }
+        case "sepdate":
+          return { value: row[6], type: "date" }
+        case "status":
+          return { value: row[7], type: "string" }
+      }
+    }, [])
   )
   return (
     <div className="page module-page">
@@ -1218,18 +1272,18 @@ export default function HumanResourcesPage({ role }: { role: Role }) {
                 <table className="entity-table hr-table">
                   <thead>
                     <tr>
-                      <th>Emp No</th>
-                      <th>Last Name</th>
-                      <th>First Name</th>
-                      <th>Department</th>
-                      <th>Current Job</th>
-                      <th>Gender</th>
-                      <th>Birth Date</th>
-                      <th>Hire Date</th>
-                      <th>Sep Date</th>
+                      <SortableTh label="Emp No" sortKey="empno" activeKey={empSortKey} sortDir={empSortDir} onSort={toggleEmpSort} />
+                      <SortableTh label="Last Name" sortKey="lastname" activeKey={empSortKey} sortDir={empSortDir} onSort={toggleEmpSort} />
+                      <SortableTh label="First Name" sortKey="firstname" activeKey={empSortKey} sortDir={empSortDir} onSort={toggleEmpSort} />
+                      <SortableTh label="Department" sortKey="department" activeKey={empSortKey} sortDir={empSortDir} onSort={toggleEmpSort} />
+                      <SortableTh label="Current Job" sortKey="job" activeKey={empSortKey} sortDir={empSortDir} onSort={toggleEmpSort} />
+                      <SortableTh label="Gender" sortKey="gender" activeKey={empSortKey} sortDir={empSortDir} onSort={toggleEmpSort} />
+                      <SortableTh label="Birth Date" sortKey="birthdate" activeKey={empSortKey} sortDir={empSortDir} defaultDir="desc" onSort={toggleEmpSort} />
+                      <SortableTh label="Hire Date" sortKey="hiredate" activeKey={empSortKey} sortDir={empSortDir} defaultDir="desc" onSort={toggleEmpSort} />
+                      <SortableTh label="Sep Date" sortKey="sepdate" activeKey={empSortKey} sortDir={empSortDir} defaultDir="desc" onSort={toggleEmpSort} />
                       {isAdmin && (
                         <>
-                          <th>Status</th>
+                          <SortableTh label="Status" sortKey="status" activeKey={empSortKey} sortDir={empSortDir} onSort={toggleEmpSort} />
                           <th>Stamp</th>
                         </>
                       )}
