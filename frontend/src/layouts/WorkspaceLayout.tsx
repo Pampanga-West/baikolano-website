@@ -57,7 +57,7 @@ function Sidebar({
     ["Customers", "users", "customers"],
     ["Products", "package", "products"],
     ["Human Resources", "briefcase", "hr"],
-    ["Sales", "report", "sales"],
+    ["Sales", "sales", "sales"],
     ["Reports", "report", "reports"],
   ] as [string, IconName, AppView][]
 
@@ -130,7 +130,7 @@ function Sidebar({
                 className={`nav-item ${view === "users" ? "active" : ""}`}
                 onClick={() => nav("users")}
               >
-                <Icon name="users" />
+                <Icon name="user-cog" />
                 <span className="nav-text">User Management</span>
               </button>
               {role === "Superadmin" && (
