@@ -1,3 +1,4 @@
+import type { IconName } from "../lib/types"
 import Button from "./Button"
 import Icon from "./Icon"
 
@@ -5,7 +6,7 @@ export interface EmptyStateProps {
   query?: string
   title?: string
   message?: string
-  icon?: string
+  icon?: IconName
   actionLabel?: string
   onAction?: () => void
   onClear?: () => void
