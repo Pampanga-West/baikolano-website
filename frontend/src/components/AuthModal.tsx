@@ -275,14 +275,6 @@ export default function AuthModal({
                 >
                   {loading ? "Creating Account…" : "Register"}
                 </Button>
-                <Divider />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="full google-button"
-                >
-                  <Icon name="google" /> Continue with Google
-                </Button>
                 <p className="auth-switch">
                   Already have an account?{" "}
                   <button type="button" onClick={() => switchView("login")}>
@@ -336,14 +328,6 @@ export default function AuthModal({
               disabled={loading}
             >
               {loading ? "Signing in…" : "Sign In"}
-            </Button>
-            <Divider />
-            <Button
-              type="button"
-              variant="secondary"
-              className="full google-button"
-            >
-              <Icon name="google" /> Continue with Google
             </Button>
             <p className="auth-switch">
               Don&apos;t have an account?{" "}
@@ -489,14 +473,6 @@ function PasswordStrengthBar({ password }: { password: string }) {
         <span>Password strength</span>
         <b style={{ color: score > 0 ? color : "var(--muted)" }}>{label}</b>
       </small>
-    </div>
-  )
-}
-
-function Divider() {
-  return (
-    <div className="divider">
-      <span>or</span>
     </div>
   )
 }
