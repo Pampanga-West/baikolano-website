@@ -248,8 +248,14 @@ function AppHeader({
       </div>
       <button
         type="button"
-        className="icon-button"
-        onClick={toggleTheme}
+        className="icon-button theme-toggle-btn"
+        onClick={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect()
+          toggleTheme({
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2,
+          })
+        }}
         title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
         aria-label={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
         style={{
@@ -257,7 +263,9 @@ function AppHeader({
           color: "var(--muted)",
         }}
       >
-        <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
+        <span key={theme} className="theme-toggle-icon">
+          <Icon name={theme === "dark" ? "sun" : "moon"} size={17} />
+        </span>
       </button>
       <div
         className="header-avatar"

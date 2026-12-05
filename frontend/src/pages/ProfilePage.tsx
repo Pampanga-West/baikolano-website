@@ -37,8 +37,17 @@ export default function ProfilePage({ role }: { role: Role }) {
   const { theme, setTheme } = useTheme()
   const [themeNotice, setThemeNotice] = useState<string | null>(null)
 
-  const handleSelectTheme = (newTheme: "light" | "dark") => {
-    setTheme(newTheme)
+  const handleSelectTheme = (newTheme: "light" | "dark", event?: React.MouseEvent<HTMLButtonElement>) => {
+    let origin: { x: number; y: number } | undefined
+    if (event) {
+      if (event.clientX === 0 && event.clientY === 0) {
+        const rect = event.currentTarget.getBoundingClientRect()
+        origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+      } else {
+        origin = { x: event.clientX, y: event.clientY }
+      }
+    }
+    setTheme(newTheme, origin)
     setThemeNotice(`Theme set to ${newTheme === "dark" ? "Dark Mode" : "Light Mode"}. Your preference has been saved.`)
     setTimeout(() => {
       setThemeNotice(null)
@@ -337,7 +346,7 @@ export default function ProfilePage({ role }: { role: Role }) {
             {/* Light Mode Option */}
             <button
               type="button"
-              onClick={() => handleSelectTheme("light")}
+              onClick={(e) => handleSelectTheme("light", e)}
               aria-pressed={theme === "light"}
               style={{
                 display: "flex",
@@ -395,7 +404,7 @@ export default function ProfilePage({ role }: { role: Role }) {
             {/* Dark Mode Option */}
             <button
               type="button"
-              onClick={() => handleSelectTheme("dark")}
+              onClick={(e) => handleSelectTheme("dark", e)}
               aria-pressed={theme === "dark"}
               style={{
                 display: "flex",
