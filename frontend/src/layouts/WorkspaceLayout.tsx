@@ -10,7 +10,6 @@ import { roleData } from "../lib/data"
 import { normalizeRole, type AppView, type IconName, type ManagedUser, type Role } from "../lib/types"
 import DashboardPage from "../pages/DashboardPage"
 import ProfilePage from "../pages/ProfilePage"
-import TableEditorPage from "../pages/TableEditorPage"
 import UserManagementPage from "../pages/UserManagementPage"
 
 const AuditLogPage = lazy(() => import("../pages/AuditLogPage"))
@@ -142,21 +141,6 @@ function Sidebar({
                   >
                     <Icon name="shield" />
                     <span className="nav-text">Audit Log</span>
-                  </button>
-
-                  <div
-                    style={{
-                      height: "1px",
-                      background: "rgba(255, 255, 255, 0.1)",
-                      margin: "12px 10px",
-                    }}
-                  />
-                  <button
-                    className={`nav-item ${view === "table-editor" ? "active" : ""}`}
-                    onClick={() => nav("table-editor")}
-                  >
-                    <Icon name="package" />
-                    <span className="nav-text">Table Editor</span>
                   </button>
                 </>
               )}
@@ -306,7 +290,6 @@ export default function WorkspaceLayout({
     user?.role || (user?.email?.toLowerCase() === "test@example.com" ? "Superadmin" : undefined) || initialRole
   )
   const [view, setView] = useState<AppView>("dashboard")
-  const [activeEditorTable, setActiveEditorTable] = useState<string>("customer")
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [rightsOpen, setRightsOpen] = useState(false)
   const [rightsTargetUser, setRightsTargetUser] = useState<ManagedUser | null>(null)
@@ -343,7 +326,6 @@ export default function WorkspaceLayout({
     }
     if (role === "Superadmin") {
       items.push({ label: "Audit Log", subtitle: "Immutable activity trail", icon: "shield", target: "audit" })
-      items.push({ label: "Table Editor", subtitle: "Direct database inspection", icon: "package", target: "table-editor" })
     }
 
     const permitted =
@@ -389,7 +371,7 @@ export default function WorkspaceLayout({
 
   const effectiveView =
     (role === "User" && view === "users") ||
-    (role !== "Superadmin" && (view === "audit" || view === "table-editor"))
+    (role !== "Superadmin" && view === "audit")
       ? "dashboard"
       : view
 
@@ -447,15 +429,6 @@ export default function WorkspaceLayout({
           )}
           {effectiveView === "audit" && role === "Superadmin" && (
             <AuditLogPage />
-          )}
-          {effectiveView === "table-editor" && role === "Superadmin" && (
-            <TableEditorPage
-              activeTable={activeEditorTable}
-              onSelectTable={(tblName) => {
-                setActiveEditorTable(tblName)
-                setView("table-editor")
-              }}
-            />
           )}
         </Suspense>
       </div>
