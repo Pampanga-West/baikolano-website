@@ -701,6 +701,27 @@ export default function ReportsPage({
   const selectedEmpLabel =
     employeeOptions.find((o) => o.value === selectedEmp)?.label || selectedEmp
 
+  const handleExportCsv = () => {
+    if (!filteredRows.length) return
+    const escapeCsv = (val: string) => {
+      const s = String(val ?? "")
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+    }
+    const lines = [
+      data.headers.map(escapeCsv).join(","),
+      ...filteredRows.map((row) => row.map(escapeCsv).join(",")),
+    ]
+    const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `hope-erp-${report.key}-${todayStr}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <div className="page reports-page">
       <div className="page-heading">
@@ -719,9 +740,12 @@ export default function ReportsPage({
           </span>
         </div>
       </div>
-      <div className="report-tabs">
+      <div className="report-tabs" role="tablist" aria-label="Operational reports">
         {available.map((item, index) => (
           <button
+            type="button"
+            role="tab"
+            aria-selected={active === item.key}
             className={active === item.key ? "selected" : ""}
             onClick={() => setActive(item.key)}
             key={item.key}
@@ -757,6 +781,13 @@ export default function ReportsPage({
             )}
           </div>
           <div className="report-actions">
+            <Button
+              variant="secondary"
+              onClick={handleExportCsv}
+              disabled={!filteredRows.length || isInvalidDateRange}
+            >
+              Export CSV
+            </Button>
             <Button variant="secondary" onClick={() => window.print()}>
               <Icon name="report" size={16} />
               Print
@@ -782,7 +813,7 @@ export default function ReportsPage({
               gap: "8px",
             }}
           >
-            <Icon name="info" size={16} />
+            <Icon name="shield" size={16} />
             <span>From Date ({fromDate}) cannot be later than To Date ({toDate}). Please adjust the dates.</span>
           </div>
         )}
@@ -860,7 +891,7 @@ export default function ReportsPage({
           )}
         </div>
         {filteredRows.length ? (
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0} aria-label="Scrollable report table">
             <table className="entity-table report-table">
               <thead>
                 <tr>
