@@ -34,11 +34,13 @@ export type IconName =
   | "plus"
   | "refresh"
   | "report"
+  | "sales"
   | "search"
   | "settings"
   | "shield"
   | "sparkle"
   | "sun"
+  | "user-cog"
   | "users"
   | "x"
 

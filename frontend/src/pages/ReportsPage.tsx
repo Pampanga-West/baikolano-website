@@ -7,6 +7,7 @@ import {
 import Button from "../components/Button"
 import EmptyState from "../components/EmptyState"
 import Icon from "../components/Icon"
+import Logo from "../components/Logo"
 import { useAuth } from "../contexts/AuthContext"
 import type { ReportKey, Role } from "../lib/types"
 
@@ -758,7 +759,10 @@ export default function ReportsPage({
       <section className="report-sheet">
         <div className="report-head">
           <div>
-            <span>Hope, Inc. ERP · generated {todayStr}</span>
+            <div className="report-brand">
+              <Logo />
+              <span>Generated {todayStr}</span>
+            </div>
             <div className="report-title">{report.title}</div>
             <p>{report.subtitle}</p>
             {(search || (report.key === "history" && selectedEmp !== "ALL") || (dated && (fromDate || toDate || topN))) && (
