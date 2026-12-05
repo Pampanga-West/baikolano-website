@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import Badge from "../components/Badge"
 import Button from "../components/Button"
 import Field from "../components/Field"
@@ -26,6 +26,15 @@ export default function ProfilePage({ role }: { role: Role }) {
 
   // Confirmation modal state for password updates
   const [confirmModalOpen, setConfirmModalOpen] = useState(false)
+
+  useEffect(() => {
+    if (!confirmModalOpen) return
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setConfirmModalOpen(false)
+    }
+    window.addEventListener("keydown", handleEsc)
+    return () => window.removeEventListener("keydown", handleEsc)
+  }, [confirmModalOpen])
 
   // Status feedback
   const [infoLoading, setInfoLoading] = useState(false)
@@ -271,14 +280,16 @@ export default function ProfilePage({ role }: { role: Role }) {
 
         {/* Dedicated Save Button for Personal Information */}
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <Button
-            type="submit"
-            kind="primary"
-            disabled={infoLoading}
-            style={{ minWidth: "180px" }}
-          >
-            {infoLoading ? "Updating info…" : "Update Profile Info"}
-          </Button>
+          <div style={{ minWidth: "180px" }}>
+            <Button
+              type="submit"
+              variant="primary"
+              className="full"
+              disabled={infoLoading}
+            >
+              {infoLoading ? "Updating info…" : "Update Profile Info"}
+            </Button>
+          </div>
         </div>
       </form>
 
@@ -439,7 +450,7 @@ export default function ProfilePage({ role }: { role: Role }) {
                     width: "22px",
                     height: "22px",
                     borderRadius: "50%",
-                    border: theme === "dark" ? "2px solid var(--brand)" : (theme === "dark" ? "2px solid #334155" : "2px solid var(--border-cool)"),
+                    border: theme === "dark" ? "2px solid var(--brand)" : "2px solid var(--border-cool)",
                     backgroundColor: theme === "dark" ? "var(--brand)" : "transparent",
                     display: "grid",
                     placeItems: "center",
@@ -493,6 +504,7 @@ export default function ProfilePage({ role }: { role: Role }) {
                 className="field-action"
                 onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                 aria-label={showCurrentPassword ? "Hide password" : "Show password"}
+                aria-pressed={showCurrentPassword}
               >
                 <Icon name={showCurrentPassword ? "eyeOff" : "eye"} />
               </button>
@@ -512,6 +524,7 @@ export default function ProfilePage({ role }: { role: Role }) {
                   className="field-action"
                   onClick={() => setShowNewPassword(!showNewPassword)}
                   aria-label={showNewPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showNewPassword}
                 >
                   <Icon name={showNewPassword ? "eyeOff" : "eye"} />
                 </button>
@@ -529,6 +542,7 @@ export default function ProfilePage({ role }: { role: Role }) {
                   className="field-action"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showConfirmPassword}
                 >
                   <Icon name={showConfirmPassword ? "eyeOff" : "eye"} />
                 </button>
@@ -538,21 +552,31 @@ export default function ProfilePage({ role }: { role: Role }) {
 
           {/* Dedicated Save Button for Password Change */}
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "8px" }}>
-            <Button
-              type="submit"
-              kind="outline"
-              disabled={passwordLoading}
-              style={{ minWidth: "180px" }}
-            >
-              {passwordLoading ? "Updating password…" : "Update Password"}
-            </Button>
+            <div style={{ minWidth: "180px" }}>
+              <Button
+                type="submit"
+                variant="secondary"
+                className="full"
+                disabled={passwordLoading}
+              >
+                {passwordLoading ? "Updating password…" : "Update Password"}
+              </Button>
+            </div>
           </div>
         </div>
       </form>
 
       {/* Confirmation Modal for Password Updates */}
       {confirmModalOpen && (
-        <div className="modal-backdrop" role="presentation">
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !passwordLoading) {
+              setConfirmModalOpen(false)
+            }
+          }}
+        >
           <section
             className="auth-modal"
             role="dialog"
@@ -578,14 +602,14 @@ export default function ProfilePage({ role }: { role: Role }) {
 
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "12px" }}>
               <Button
-                kind="outline"
+                variant="secondary"
                 onClick={() => setConfirmModalOpen(false)}
                 disabled={passwordLoading}
               >
                 Cancel
               </Button>
               <Button
-                kind="primary"
+                variant="primary"
                 onClick={executePasswordUpdate}
                 disabled={passwordLoading}
               >
