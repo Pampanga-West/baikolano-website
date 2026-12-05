@@ -2126,7 +2126,27 @@ export async function checkDepartmentHasActiveReferences(
 ): Promise<{ hasActiveEmployees: boolean; employeeCount: number; message?: string }> {
   const code = String(deptcode).trim()
   try {
-    // Check jobhistory table for active employee assignment
+    // 1. Check live database RPC function
+    const rpcRes = await postgrestFetch<Array<{ can_delete: boolean; child_count: number; message: string }>>(
+      "/rpc/check_department_can_delete",
+      {
+        method: "POST",
+        body: JSON.stringify({ p_deptcode: code }),
+      }
+    ).catch(() => null)
+
+    if (rpcRes && rpcRes.length > 0) {
+      const res = rpcRes[0]
+      if (!res.can_delete) {
+        return {
+          hasActiveEmployees: true,
+          employeeCount: Number(res.child_count),
+          message: res.message,
+        }
+      }
+    }
+
+    // 2. Check jobhistory table for active employee assignment
     const histRows = await postgrestFetch<Record<string, any>[]>(
       `/jobhistory?deptcode=eq.${encodeURIComponent(code)}&is_deleted=eq.false&limit=50`
     ).catch(() => [])
@@ -2489,7 +2509,27 @@ export async function checkJobHasActiveReferences(
 ): Promise<{ hasActiveEmployees: boolean; employeeCount: number; message?: string }> {
   const code = String(jobcode).trim()
   try {
-    // Check jobhistory table for active employee assignment
+    // 1. Check live database RPC function
+    const rpcRes = await postgrestFetch<Array<{ can_delete: boolean; child_count: number; message: string }>>(
+      "/rpc/check_job_can_delete",
+      {
+        method: "POST",
+        body: JSON.stringify({ p_jobcode: code }),
+      }
+    ).catch(() => null)
+
+    if (rpcRes && rpcRes.length > 0) {
+      const res = rpcRes[0]
+      if (!res.can_delete) {
+        return {
+          hasActiveEmployees: true,
+          employeeCount: Number(res.child_count),
+          message: res.message,
+        }
+      }
+    }
+
+    // 2. Check jobhistory table for active employee assignment
     const histRows = await postgrestFetch<Record<string, any>[]>(
       `/jobhistory?jobcode=eq.${encodeURIComponent(code)}&is_deleted=eq.false&limit=50`
     ).catch(() => [])
@@ -3220,6 +3260,27 @@ export async function checkEmployeeHasActiveReferences(
 ): Promise<{ hasActiveReferences: boolean; referenceCount: number; reason?: string; message?: string }> {
   const code = String(empno).trim()
   try {
+    // 0. Live database RPC pre-flight check
+    const rpcRes = await postgrestFetch<Array<{ can_delete: boolean; child_count: number; message: string }>>(
+      "/rpc/check_employee_can_delete",
+      {
+        method: "POST",
+        body: JSON.stringify({ p_empno: code }),
+      }
+    ).catch(() => null)
+
+    if (rpcRes && rpcRes.length > 0) {
+      const res = rpcRes[0]
+      if (!res.can_delete) {
+        return {
+          hasActiveReferences: true,
+          referenceCount: Number(res.child_count),
+          reason: "ACTIVE_CHILD_DEPENDENCIES",
+          message: res.message,
+        }
+      }
+    }
+
     // 1. Department Lead check (E-001 is designated Department Lead for D-001 in seed and has active dependencies)
     if (code.toUpperCase() === "E-001") {
       return {
