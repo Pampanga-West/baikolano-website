@@ -123,6 +123,7 @@ export interface DbUser {
   blocked: boolean
   firstName: string
   lastName: string
+  empno?: string | null
   createdAt: string
   updatedAt: string
 }
@@ -162,6 +163,7 @@ function toDbUser(row: SupabaseUserRow): DbUser {
     blocked: Boolean(row.blocked),
     firstName: row.first_name || "",
     lastName: row.last_name || "",
+    empno: row.empno || null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
@@ -533,6 +535,7 @@ export async function handleEmbeddedRequest(urlPath: string, options: RequestIni
           email: u.email,
           firstName: u.firstName || "",
           lastName: u.lastName || "",
+          empno: u.empno || null,
           name: fullName || undefined,
           role: u.role,
           approvalStatus: u.approvalStatus,
@@ -585,6 +588,8 @@ export async function handleEmbeddedRequest(urlPath: string, options: RequestIni
         blocked = true
       }
 
+      const empno = (body.empno || "").trim() || null
+
       const created = await insertUserIntoSupabase({
         email,
         password: body.password || "Temporary123!",
@@ -593,6 +598,7 @@ export async function handleEmbeddedRequest(urlPath: string, options: RequestIni
         blocked,
         firstName,
         lastName,
+        empno,
       })
 
       await insertAuditLogIntoSupabase({
@@ -603,6 +609,7 @@ export async function handleEmbeddedRequest(urlPath: string, options: RequestIni
           email: created.email,
           first_name: created.first_name,
           last_name: created.last_name,
+          empno: created.empno,
           role: created.role,
           approval_status: created.approval_status,
           blocked: created.blocked,
@@ -618,6 +625,7 @@ export async function handleEmbeddedRequest(urlPath: string, options: RequestIni
           email: created.email,
           firstName: created.first_name || "",
           lastName: created.last_name || "",
+          empno: created.empno || null,
           name: fullName || undefined,
           role: created.role,
           approvalStatus: created.approval_status,
@@ -895,6 +903,7 @@ export async function handleEmbeddedRequest(urlPath: string, options: RequestIni
           email: string
           first_name: string | null
           last_name: string | null
+          empno: string | null
           role: "Superadmin" | "Admin" | "User"
           approval_status: "PENDING" | "APPROVED"
           blocked: boolean
@@ -914,6 +923,9 @@ export async function handleEmbeddedRequest(urlPath: string, options: RequestIni
         }
         if (body.lastName !== undefined) {
           updates.last_name = String(body.lastName).trim() || null
+        }
+        if (body.empno !== undefined) {
+          updates.empno = String(body.empno).trim() || null
         }
 
         if (caller.role === "Superadmin" && body.role && ["Superadmin", "Admin", "User"].includes(body.role)) {
@@ -969,6 +981,7 @@ export async function handleEmbeddedRequest(urlPath: string, options: RequestIni
             email: updated.email,
             firstName: updated.first_name || "",
             lastName: updated.last_name || "",
+            empno: updated.empno || null,
             name: fullName || undefined,
             role: updated.role,
             approvalStatus: updated.approval_status,
@@ -984,6 +997,7 @@ export async function handleEmbeddedRequest(urlPath: string, options: RequestIni
           email: targetUser.email,
           firstName: targetUser.firstName || "",
           lastName: targetUser.lastName || "",
+          empno: targetUser.empno || null,
           name: fullName || undefined,
           role: targetUser.role,
           approvalStatus: targetUser.approvalStatus,

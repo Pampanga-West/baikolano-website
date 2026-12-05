@@ -368,6 +368,7 @@ export const userApi = {
   addUser: (data: {
     firstName?: string
     lastName?: string
+    empno?: string | null
     email: string
     role?: Role
     status?: AccountStatus
@@ -388,6 +389,7 @@ export const userApi = {
     data: {
       firstName?: string
       lastName?: string
+      empno?: string | null
       email: string
       role?: Role
       status?: AccountStatus
