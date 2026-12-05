@@ -225,11 +225,6 @@ function AppHeader({
       <button className="icon-button mobile-menu" onClick={onMenu}>
         <Icon name="menu" />
       </button>
-      <div className="header-search">
-        <Icon name="search" size={17} />
-        <span>Search anything...</span>
-        <kbd>⌘ K</kbd>
-      </div>
       <div
         className="role-display"
         style={{
