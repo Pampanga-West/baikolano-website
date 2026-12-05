@@ -16,7 +16,9 @@ import EntityControls from "../components/EntityControls"
 import Icon from "../components/Icon"
 import ModalShell from "../components/ModalShell"
 import SaleModal from "../components/SaleModal"
+import SortableTh from "../components/SortableTh"
 import Stamp from "../components/Stamp"
+import { useSortedRows, useTableSort } from "../lib/useTableSort"
 import type {
   Role,
   SaleLineItem,
@@ -1691,7 +1693,11 @@ export default function SalesPage({ role }: { role: Role }) {
       .sort((a, b) => a.customer.localeCompare(b.customer))
   }, [sales, paidByTransMap])
 
-  const rows = useMemo(
+  const { sortKey, sortDir, toggleSort } = useTableSort<
+    "transno" | "salesdate" | "customer" | "salesperson" | "totalAmount" | "status"
+  >()
+
+  const filteredRows = useMemo(
     () =>
       sales.filter((row) => {
         if (!canViewInactive && row[5] === "Inactive") return false
@@ -1704,6 +1710,28 @@ export default function SalesPage({ role }: { role: Role }) {
         return row.join(" ").toLowerCase().includes(q)
       }),
     [sales, filter, canViewInactive, canFilter, search]
+  )
+
+  const rows = useSortedRows(
+    filteredRows,
+    sortKey,
+    sortDir,
+    useCallback((row: string[], key) => {
+      switch (key) {
+        case "transno":
+          return { value: row[0], type: "string" }
+        case "salesdate":
+          return { value: row[1], type: "date" }
+        case "customer":
+          return { value: row[2], type: "string" }
+        case "salesperson":
+          return { value: row[3], type: "string" }
+        case "totalAmount":
+          return { value: row[4], type: "number" }
+        case "status":
+          return { value: row[5], type: "string" }
+      }
+    }, [])
   )
   return (
     <div className="page module-page">
@@ -1760,12 +1788,12 @@ export default function SalesPage({ role }: { role: Role }) {
             <table className="entity-table">
               <thead>
                 <tr>
-                  <th>Trans No</th>
-                  <th>Sales Date</th>
-                  <th>Customer</th>
-                  <th>Salesperson</th>
-                  <th>Total Amount</th>
-                  <th>Status</th>
+                  <SortableTh label="Trans No" sortKey="transno" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Sales Date" sortKey="salesdate" activeKey={sortKey} sortDir={sortDir} defaultDir="desc" onSort={toggleSort} />
+                  <SortableTh label="Customer" sortKey="customer" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Salesperson" sortKey="salesperson" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
+                  <SortableTh label="Total Amount" sortKey="totalAmount" activeKey={sortKey} sortDir={sortDir} defaultDir="desc" onSort={toggleSort} />
+                  <SortableTh label="Status" sortKey="status" activeKey={sortKey} sortDir={sortDir} onSort={toggleSort} />
                   {showAudit && <th>Stamp</th>}
                   <th>Actions</th>
                 </tr>
