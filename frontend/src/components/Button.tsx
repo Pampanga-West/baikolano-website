@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import type { IconName } from "../lib/types"
 import Icon from "./Icon"
 
@@ -10,6 +10,9 @@ export default function Button({
   disabled,
   className = "",
   type = "button",
+  style,
+  title,
+  ariaLabel,
 }: {
   children: ReactNode
   variant?: "primary" | "secondary" | "ghost" | "danger" | "dark"
@@ -18,6 +21,9 @@ export default function Button({
   disabled?: boolean
   className?: string
   type?: "button" | "submit"
+  style?: CSSProperties
+  title?: string
+  ariaLabel?: string
 }) {
   return (
     <button
@@ -25,6 +31,9 @@ export default function Button({
       className={`btn btn-${variant} ${className}`}
       onClick={onClick}
       disabled={disabled}
+      style={style}
+      title={title}
+      aria-label={ariaLabel}
     >
       {icon && <Icon name={icon} size={17} />}
       <span>{children}</span>

@@ -149,9 +149,18 @@ function Sidebar({
         </div>
         <div
           className={`side-profile ${view === "profile" ? "active" : ""}`}
+          role="button"
+          tabIndex={0}
           onClick={() => nav("profile")}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault()
+              nav("profile")
+            }
+          }}
           style={{ cursor: "pointer" }}
           title="Click to view and edit profile"
+          aria-label={`Open profile for ${displayName}`}
         >
           <span>{initials}</span>
           <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
@@ -206,14 +215,9 @@ function AppHeader({
 
   return (
     <header className="app-header">
-      <button className="icon-button mobile-menu" onClick={onMenu}>
+      <button className="icon-button mobile-menu" onClick={onMenu} aria-label="Open menu">
         <Icon name="menu" />
       </button>
-      <div className="header-search">
-        <Icon name="search" size={17} />
-        <span>Search anything...</span>
-        <kbd>⌘ K</kbd>
-      </div>
       <div
         className="role-display"
         style={{
@@ -290,6 +294,63 @@ export default function WorkspaceLayout({
   const [rightsOpen, setRightsOpen] = useState(false)
   const [rightsTargetUser, setRightsTargetUser] = useState<ManagedUser | null>(null)
   const [userRights, setUserRights] = useState<string[]>([])
+  const [quickSearchOpen, setQuickSearchOpen] = useState(false)
+  const [quickQuery, setQuickQuery] = useState("")
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault()
+        setQuickSearchOpen((open) => !open)
+        setQuickQuery("")
+      } else if (e.key === "Escape" && quickSearchOpen) {
+        setQuickSearchOpen(false)
+      }
+    }
+    window.addEventListener("keydown", handleGlobalKeyDown)
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown)
+  }, [quickSearchOpen])
+
+  const quickNavItems = useMemo(() => {
+    const items: { label: string; subtitle: string; icon: IconName; target: AppView }[] = [
+      { label: "Dashboard", subtitle: "Overview and live business metrics", icon: "dashboard", target: "dashboard" },
+      { label: "Customers", subtitle: "Customer master directory", icon: "users", target: "customers" },
+      { label: "Products", subtitle: "Catalog and price history", icon: "package", target: "products" },
+      { label: "Human Resources", subtitle: "Employees, jobs, departments & timeline", icon: "briefcase", target: "hr" },
+      { label: "Sales", subtitle: "Orders, line items & receipts", icon: "report", target: "sales" },
+      { label: "Reports", subtitle: "Operational reports & exports", icon: "report", target: "reports" },
+      { label: "My Profile", subtitle: "Account details, password & theme", icon: "settings", target: "profile" },
+    ]
+    if (role !== "User") {
+      items.push({ label: "User Management", subtitle: "Accounts, approvals & module rights", icon: "users", target: "users" })
+    }
+    if (role === "Superadmin") {
+      items.push({ label: "Audit Log", subtitle: "Immutable activity trail", icon: "shield", target: "audit" })
+    }
+
+    const permitted =
+      role === "User" && userRights.length > 0
+        ? items.filter((it) => {
+            if (it.target === "customers") return userRights.some((r) => r.toLowerCase().includes("customer"))
+            if (it.target === "products") return userRights.some((r) => r.toLowerCase().includes("product") || r.toLowerCase().includes("price"))
+            if (it.target === "hr") return userRights.some((r) => r.toLowerCase().includes("job") || r.toLowerCase().includes("department") || r.toLowerCase().includes("employee"))
+            if (it.target === "sales") return userRights.some((r) => r.toLowerCase().includes("sale") || r.toLowerCase().includes("payment"))
+            if (it.target === "reports") {
+              return userRights.some((r) => {
+                const l = r.toLowerCase()
+                return l.includes("report") || l.includes("top") || l.includes("master") || l.includes("history") || l.includes("active employees") || l.includes("all employees")
+              })
+            }
+            return true
+          })
+        : items
+
+    const q = quickQuery.trim().toLowerCase()
+    if (!q) return permitted
+    return permitted.filter(
+      (it) => it.label.toLowerCase().includes(q) || it.subtitle.toLowerCase().includes(q)
+    )
+  }, [role, userRights, quickQuery])
 
   useEffect(() => {
     if (!user?.id || role !== "User") return
@@ -379,6 +440,86 @@ export default function WorkspaceLayout({
             setRightsTargetUser(null)
           }}
         />
+      )}
+      {quickSearchOpen && (
+        <div
+          className="modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setQuickSearchOpen(false)
+          }}
+        >
+          <section
+            className="module-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Quick navigation"
+            style={{ maxWidth: 520 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="module-modal-head">
+              <div>
+                <div className="modal-title">Quick Navigation</div>
+                <p>Jump directly to any authorized module (Esc to close)</p>
+              </div>
+              <button
+                type="button"
+                className="icon-button"
+                onClick={() => setQuickSearchOpen(false)}
+                aria-label="Close quick navigation"
+              >
+                <Icon name="x" />
+              </button>
+            </div>
+            <div className="module-modal-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div className="input-wrap" style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 12px" }}>
+                <Icon name="search" size={16} />
+                <input
+                  type="text"
+                  autoFocus
+                  value={quickQuery}
+                  onChange={(e) => setQuickQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && quickNavItems.length > 0) {
+                      setView(quickNavItems[0].target)
+                      setQuickSearchOpen(false)
+                    }
+                  }}
+                  placeholder="Type a module or screen name..."
+                  aria-label="Search modules"
+                  style={{ width: "100%", border: 0, outline: 0, background: "transparent", height: 40 }}
+                />
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 320, overflowY: "auto" }}>
+                {quickNavItems.length > 0 ? (
+                  quickNavItems.map((item) => (
+                    <button
+                      type="button"
+                      key={item.target}
+                      className="quick-action"
+                      onClick={() => {
+                        setView(item.target)
+                        setQuickSearchOpen(false)
+                      }}
+                    >
+                      <span className="module-icon icon-blue">
+                        <Icon name={item.icon} size={16} />
+                      </span>
+                      <span>
+                        <b>{item.label}</b>
+                        <small>{item.subtitle}</small>
+                      </span>
+                      <Icon name="chevron" size={16} />
+                    </button>
+                  ))
+                ) : (
+                  <p style={{ margin: "12px 0", textAlign: "center", color: "var(--muted)", fontSize: 12 }}>
+                    No matching modules found for &quot;{quickQuery}&quot;.
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+        </div>
       )}
     </div>
   )

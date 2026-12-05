@@ -12,15 +12,19 @@ export function normalizeRole(rawRole?: string | null): Role {
 }
 
 export type IconName =
+  | "alert-triangle"
   | "arrow"
   | "briefcase"
   | "building"
   | "check"
+  | "check-circle"
   | "chevron"
   | "dashboard"
+  | "edit"
   | "eye"
   | "eyeOff"
   | "google"
+  | "info"
   | "lock"
   | "logout"
   | "mail"
@@ -288,9 +292,11 @@ export interface JobHistoryRecord {
   jobcode: string
   jobdesc?: string
   jobTitle?: string
+  job?: string
   deptcode: string
   deptname?: string
   departmentName?: string
+  department?: string
   salary: number
   formattedSalary?: string
   is_deleted: boolean
