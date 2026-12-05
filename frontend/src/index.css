@@ -147,7 +147,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(29, 78, 216,
 .token-preview { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 11px; }
 .token-error { margin-bottom: 20px; }
 .password-hint { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: -5px 0 18px; }
-.password-hint span { height: 4px; border-radius: 3px; background: var(--border-cool); transition: background-color 0.2s ease; }
+.password-hint > span { height: 4px; border-radius: 3px; background: var(--border-cool); transition: background-color 0.2s ease; }
 .password-hint small { grid-column: 1 / -1; color: var(--muted); font-size: 10px; margin-top: 2px; display: flex; justify-content: space-between; }
 
 .workspace { min-height: 100vh; background: var(--canvas); }

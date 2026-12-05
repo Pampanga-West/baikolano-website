@@ -461,8 +461,11 @@ export default function JobHistoryModal({
       )}
 
       <div className="history-toolbar">
-        <div className="view-switch">
+        <div className="view-switch" role="tablist" aria-label="Job history view mode">
           <button
+            type="button"
+            role="tab"
+            aria-selected={view === "table"}
             className={view === "table" ? "selected" : ""}
             onClick={() => setView("table")}
           >
@@ -470,6 +473,9 @@ export default function JobHistoryModal({
             Table View
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={view === "timeline"}
             className={view === "timeline" ? "selected" : ""}
             onClick={() => setView("timeline")}
           >
@@ -489,7 +495,7 @@ export default function JobHistoryModal({
           Loading career progression history…
         </div>
       ) : view === "table" ? (
-        <div className="table-scroll">
+        <div className="table-scroll" tabIndex={0} aria-label="Scrollable job history table">
           <table className="entity-table">
             <thead>
               <tr>
@@ -606,6 +612,7 @@ export default function JobHistoryModal({
               return (
                 <article
                   key={`${row.empno}-${row.effdate}`}
+                  aria-current={isLatest ? "step" : undefined}
                   className={`timeline-item ${isLatest ? "is-latest" : ""} ${row.is_deleted ? "inactive-timeline-item" : ""}`}
                 >
                   <div className="timeline-rail" aria-hidden="true">
@@ -642,7 +649,7 @@ export default function JobHistoryModal({
             })
           ) : (
             <div className="timeline-empty">
-              No job history entries found for {employee.empno}.
+              No job history entries found for {employee[0] || "this employee"}.
             </div>
           )}
         </div>

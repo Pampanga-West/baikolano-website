@@ -1,9 +1,56 @@
-import { useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
+import {
+  fetchAuditLogsFromSupabase,
+  fetchCustomerBalancesFromSupabase,
+  fetchCustomersFromSupabase,
+  fetchEmployeesFromSupabase,
+  fetchProductsFromSupabase,
+  fetchSalesFromSupabase,
+  formatMoney,
+} from "../backend/supabaseClient"
 import Button from "../components/Button"
 import Icon from "../components/Icon"
 import { useAuth } from "../contexts/AuthContext"
-import { modules, roleData, stats } from "../lib/data"
+import { modules, roleData, stats as fallbackStats } from "../lib/data"
 import type { AppView, IconName, Role } from "../lib/types"
+
+interface LiveKpis {
+  customersCount: number
+  productsCount: number
+  employeesCount: number
+  salesCount: number
+  totalSalesValue: number
+  outstandingBalance: number
+}
+
+interface ActivityFeedItem {
+  title: string
+  desc: string
+  time: string
+  icon: IconName
+}
+
+function formatRelativeTime(iso?: string): string {
+  if (!iso) return "now"
+  const diffMs = Date.now() - new Date(iso).getTime()
+  if (isNaN(diffMs) || diffMs < 0) return "now"
+  const mins = Math.floor(diffMs / 60000)
+  if (mins < 1) return "just now"
+  if (mins < 60) return `${mins}m`
+  const hrs = Math.floor(mins / 60)
+  if (hrs < 24) return `${hrs}h`
+  const days = Math.floor(hrs / 24)
+  return `${days}d`
+}
+
+function iconForTable(table?: string): IconName {
+  const t = (table || "").toLowerCase()
+  if (t === "customer") return "users"
+  if (t === "product" || t === "pricehist") return "package"
+  if (t === "employee" || t === "job" || t === "department" || t === "jobhistory") return "briefcase"
+  if (t === "sales" || t === "salesdetail" || t === "payment") return "check"
+  return "shield"
+}
 
 export default function DashboardPage({
   role,
@@ -19,6 +66,119 @@ export default function DashboardPage({
   const { user } = useAuth()
   const person = roleData[role] || roleData.User
   const userGreeting = user?.email || person.name
+
+  const [kpis, setKpis] = useState<LiveKpis | null>(null)
+  const [recentActivity, setRecentActivity] = useState<ActivityFeedItem[]>([
+    { title: "System ledger ready", desc: "Connected to Hope, Inc. ERP", time: "now", icon: "check" },
+    { title: "Sales & Receivables", desc: "Real-time invoice tracking active", time: "live", icon: "report" },
+    { title: "Catalog & HR sync", desc: "Effective-dated pricing & timeline", time: "live", icon: "package" },
+  ])
+
+  const todayFormatted = useMemo(() => {
+    try {
+      return new Date().toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "short",
+        day: "numeric",
+      })
+    } catch {
+      return "Today"
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      fetchCustomersFromSupabase({ status: "active" }).catch(() => null),
+      fetchProductsFromSupabase({ status: "active" }).catch(() => null),
+      fetchEmployeesFromSupabase({ status: "active" }).catch(() => null),
+      fetchSalesFromSupabase({ status: "active" }).catch(() => null),
+      fetchCustomerBalancesFromSupabase().catch(() => null),
+      role === "Superadmin"
+        ? fetchAuditLogsFromSupabase({ limit: 4 }).catch(() => null)
+        : Promise.resolve(null),
+    ]).then(([custs, prods, emps, sales, balances, auditRes]) => {
+      if (!active) return
+      if (custs || prods || emps || sales) {
+        const totalSalesValue = (sales || []).reduce(
+          (sum, row) => sum + (Number(row.total) || 0),
+          0
+        )
+        const outstandingBalance = (balances || []).reduce(
+          (sum, row) => sum + (Number(row.balance) || 0),
+          0
+        )
+        setKpis({
+          customersCount: custs ? custs.length : 0,
+          productsCount: prods ? prods.length : 0,
+          employeesCount: emps ? emps.length : 0,
+          salesCount: sales ? sales.length : 0,
+          totalSalesValue,
+          outstandingBalance,
+        })
+      }
+
+      if (auditRes?.logs?.length) {
+        setRecentActivity(
+          auditRes.logs.slice(0, 3).map((entry) => ({
+            title: `${(entry.table_name || "record").toUpperCase()} · ${entry.action}`,
+            desc: `${entry.record_key || "—"} by ${entry.action_by || "system"}`,
+            time: formatRelativeTime(entry.action_at),
+            icon: iconForTable(entry.table_name),
+          }))
+        )
+      } else if (sales && sales.length > 0) {
+        setRecentActivity(
+          sales.slice(0, 3).map((sale) => ({
+            title: `Order ${sale.transno}`,
+            desc: `${sale.customer} · ${sale.formattedTotal || formatMoney(sale.total || 0)}`,
+            time: sale.salesdate || "active",
+            icon: "check",
+          }))
+        )
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [role])
+
+  const liveStats = useMemo(() => {
+    if (!kpis) return fallbackStats
+    return [
+      {
+        label: "Active Customers",
+        value: kpis.customersCount.toLocaleString(),
+        change: "Live ledger",
+        icon: "users" as IconName,
+        accent: "blue",
+      },
+      {
+        label: "Active Products",
+        value: kpis.productsCount.toLocaleString(),
+        change: `${kpis.employeesCount} staff`,
+        icon: "package" as IconName,
+        accent: "green",
+      },
+      {
+        label: "Active Sales Orders",
+        value: kpis.salesCount.toLocaleString(),
+        change:
+          kpis.outstandingBalance > 0
+            ? `${formatMoney(kpis.outstandingBalance)} open`
+            : "All settled",
+        icon: "briefcase" as IconName,
+        accent: "amber",
+      },
+      {
+        label: "Active Sales Volume",
+        value: formatMoney(kpis.totalSalesValue),
+        change: "+ Live",
+        icon: "report" as IconName,
+        accent: "violet",
+      },
+    ]
+  }, [kpis])
 
   const visibleModules = useMemo(() => {
     if (role !== "User" || !userRights || !userRights.length) return modules
@@ -43,7 +203,7 @@ export default function DashboardPage({
           <div className="page-title">Dashboard</div>
           <p>Here’s what’s happening across Hope, Inc. today.</p>
         </div>
-        <div className="date-chip">Monday, May 26</div>
+        <div className="date-chip">{todayFormatted}</div>
       </div>
       <div className="welcome">
         <span className="welcome-icon">
@@ -55,7 +215,7 @@ export default function DashboardPage({
         </div>
       </div>
       <div className="stats-grid">
-        {stats.map((stat) => (
+        {liveStats.map((stat) => (
           <article className="stat-card" key={stat.label}>
             <div className="stat-top">
               <span className={`module-icon icon-${stat.accent}`}>
@@ -86,7 +246,9 @@ export default function DashboardPage({
               <b>Quick actions</b>
               <p>Jump back into your daily work.</p>
             </div>
-            <button>Customize</button>
+            <button onClick={() => goToModule?.("reports")} style={{ cursor: "pointer" }}>
+              Reports
+            </button>
           </div>
           <div className="quick-grid">
             {visibleModules.map((item) => (
@@ -118,23 +280,21 @@ export default function DashboardPage({
                 View all
               </button>
             ) : (
-              <button>View all</button>
+              <button onClick={() => goToModule?.("sales")} style={{ cursor: "pointer" }}>
+                View sales
+              </button>
             )}
           </div>
-          {[
-            ["New customer added", "Acme Trading Co.", "10m", "users"],
-            ["Order #1042 confirmed", "By Lisa Park", "32m", "check"],
-            ["Product stock updated", "12 inventory changes", "1h", "package"],
-          ].map(([title, desc, time, icon]) => (
-            <div className="activity" key={title}>
+          {recentActivity.map((item) => (
+            <div className="activity" key={`${item.title}-${item.desc}`}>
               <span>
-                <Icon name={icon as IconName} size={16} />
+                <Icon name={item.icon} size={16} />
               </span>
               <div>
-                <b>{title}</b>
-                <small>{desc}</small>
+                <b>{item.title}</b>
+                <small>{item.desc}</small>
               </div>
-              <time>{time}</time>
+              <time>{item.time}</time>
             </div>
           ))}
           {role !== "User" && (

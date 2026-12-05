@@ -20,6 +20,17 @@ export default function RightsModal({
   const [success, setSuccess] = useState<string | null>(null)
 
   useEffect(() => {
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !saving) {
+        event.preventDefault()
+        close()
+      }
+    }
+    window.addEventListener("keydown", handleEsc)
+    return () => window.removeEventListener("keydown", handleEsc)
+  }, [close, saving])
+
+  useEffect(() => {
     if (!user) return
     let active = true
     setLoading(true)
@@ -84,12 +95,20 @@ export default function RightsModal({
   const displayName = user?.name || user?.email || "User"
 
   return (
-    <div className="modal-backdrop">
+    <div
+      className="modal-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !saving) {
+          close()
+        }
+      }}
+    >
       <section
         className="rights-modal"
         role="dialog"
         aria-modal="true"
         aria-label={`Rights for ${displayName}`}
+        onClick={(e) => e.stopPropagation()}
       >
         <div className="rights-head">
           <div>
@@ -99,7 +118,13 @@ export default function RightsModal({
               <p>Choose the actions this account can perform in each module.</p>
             </div>
           </div>
-          <button className="icon-button" onClick={close}>
+          <button
+            type="button"
+            className="icon-button"
+            onClick={close}
+            disabled={saving}
+            aria-label="Close rights dialog"
+          >
             <Icon name="x" />
           </button>
         </div>
@@ -160,6 +185,7 @@ export default function RightsModal({
                     <button
                       type="button"
                       onClick={() => setGroup(group.rights, true)}
+                      aria-label={`Select all ${group.title} rights`}
                     >
                       All
                     </button>
@@ -167,6 +193,7 @@ export default function RightsModal({
                     <button
                       type="button"
                       onClick={() => setGroup(group.rights, false)}
+                      aria-label={`Clear all ${group.title} rights`}
                     >
                       None
                     </button>

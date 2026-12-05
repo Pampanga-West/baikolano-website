@@ -154,6 +154,8 @@ export default function AuditLogPage() {
     loadAuditLogs()
   }, [dateFrom, dateTo, selectedUser, selectedTable, selectedAction, query])
 
+  const isInvalidDateRange = Boolean(dateFrom && dateTo && dateFrom > dateTo)
+
   const handleClearFilters = () => {
     setDateFrom("")
     setDateTo("")
@@ -161,6 +163,48 @@ export default function AuditLogPage() {
     setSelectedTable("ALL")
     setSelectedAction("ALL")
     setQuery("")
+  }
+
+  const handleExportCsv = () => {
+    if (!logs.length) return
+    const escapeCsv = (val: unknown) => {
+      const s = String(val ?? "")
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+    }
+    const headers = [
+      "Audit ID",
+      "Timestamp (UTC)",
+      "Actor",
+      "Table",
+      "Record Key",
+      "Action",
+      "Summary",
+    ]
+    const lines = [
+      headers.map(escapeCsv).join(","),
+      ...logs.map((row) =>
+        [
+          row.audit_id,
+          row.action_at,
+          row.action_by || "system",
+          row.table_name,
+          row.record_key,
+          row.action,
+          formatAuditDetail(row),
+        ]
+          .map(escapeCsv)
+          .join(",")
+      ),
+    ]
+    const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `hope-erp-audit-log-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
   }
 
   return (
@@ -175,6 +219,13 @@ export default function AuditLogPage() {
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <Button
+            variant="secondary"
+            onClick={handleExportCsv}
+            disabled={loading || !logs.length || isInvalidDateRange}
+          >
+            Export CSV
+          </Button>
           <Button
             variant="secondary"
             icon="refresh"
@@ -193,7 +244,7 @@ export default function AuditLogPage() {
         </div>
       </div>
 
-      {error && (
+      {(error || isInvalidDateRange) && (
         <div
           className="alert-banner alert-banner-error"
           style={{
@@ -208,16 +259,23 @@ export default function AuditLogPage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <Icon name="alert-triangle" size={16} />
-            <span>{error}</span>
+            <Icon name="shield" size={16} />
+            <span>
+              {isInvalidDateRange
+                ? `Date From (${dateFrom}) cannot be later than Date To (${dateTo}). Please adjust your date filters.`
+                : error}
+            </span>
           </div>
-          <button
-            className="alert-close"
-            onClick={() => setError(null)}
-            style={{ background: "none", border: 0, cursor: "pointer", fontSize: 16 }}
-          >
-            ×
-          </button>
+          {!isInvalidDateRange && (
+            <button
+              className="alert-close"
+              onClick={() => setError(null)}
+              aria-label="Dismiss error"
+              style={{ background: "none", border: 0, cursor: "pointer", fontSize: 16 }}
+            >
+              ×
+            </button>
+          )}
         </div>
       )}
 
@@ -321,9 +379,18 @@ export default function AuditLogPage() {
               <article
                 className="audit-entry"
                 key={row.audit_id || `${row.action_at}-${row.record_key}-${index}`}
+                role="button"
+                tabIndex={0}
                 onClick={() => setSelectedEntry(row)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault()
+                    setSelectedEntry(row)
+                  }
+                }}
                 style={{ cursor: "pointer" }}
-                title="Click to inspect event payload and values"
+                title="Click or press Enter to inspect event payload and values"
+                aria-label={`Audit event ${row.audit_id}, ${row.table_name} ${row.record_key} ${row.action}`}
               >
                 <div className="audit-sequence">
                   {String(index + 1).padStart(2, "0")}

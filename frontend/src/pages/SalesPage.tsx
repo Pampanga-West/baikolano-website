@@ -194,8 +194,8 @@ function LineForm({
   const isQtyValid = Number.isInteger(parsedQty) && parsedQty > 0
   const calculatedTotal = (isQtyValid ? parsedQty : 0) * (unitPrice || 0)
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleSubmit = async (e?: React.FormEvent) => {
+    e?.preventDefault()
     setError(null)
 
     if (!selectedProd) {
@@ -241,7 +241,7 @@ function LineForm({
           <Button variant="secondary" onClick={close} disabled={saving}>
             Cancel
           </Button>
-          <Button onClick={handleSubmit} disabled={saving || loadingPrice}>
+          <Button onClick={() => void handleSubmit()} disabled={saving || loadingPrice}>
             {saving ? "Saving..." : isEditing ? "Save Line" : "Add Line"}
           </Button>
         </>
@@ -1756,7 +1756,7 @@ export default function SalesPage({ role }: { role: Role }) {
       />
       <section className="entity-table-shell">
         {rows.length ? (
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0} aria-label="Scrollable sales transactions table">
             <table className="entity-table">
               <thead>
                 <tr>
