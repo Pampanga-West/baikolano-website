@@ -219,14 +219,12 @@ function AppHeader({
   onMenu,
   onLogout,
   onProfile,
-  onOpenSearch,
   userInitials,
 }: {
   role: Role
   onMenu: () => void
   onLogout: () => void
   onProfile: () => void
-  onOpenSearch: () => void
   userInitials: string
 }) {
   const { theme, toggleTheme } = useTheme()
@@ -235,17 +233,6 @@ function AppHeader({
     <header className="app-header">
       <button className="icon-button mobile-menu" onClick={onMenu} aria-label="Open menu">
         <Icon name="menu" />
-      </button>
-      <button
-        type="button"
-        className="header-search"
-        onClick={onOpenSearch}
-        aria-label="Open quick navigation search (Ctrl+K)"
-        style={{ cursor: "pointer", textAlign: "left" }}
-      >
-        <Icon name="search" size={17} />
-        <span>Search anything...</span>
-        <kbd>⌘ K</kbd>
       </button>
       <div
         className="role-display"
@@ -425,10 +412,6 @@ export default function WorkspaceLayout({
           onMenu={() => setSidebarOpen(true)}
           onLogout={logout}
           onProfile={() => setView("profile")}
-          onOpenSearch={() => {
-            setQuickQuery("")
-            setQuickSearchOpen(true)
-          }}
           userInitials={initials}
         />
         <Suspense
