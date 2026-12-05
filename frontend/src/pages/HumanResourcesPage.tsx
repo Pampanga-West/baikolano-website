@@ -150,6 +150,7 @@ const fallbackJobHistory: JobHistoryEntry[] = [
 function LookupTable({
   tab,
   role,
+  operatorName,
   items,
   canAdd = true,
   canEdit = true,
@@ -161,6 +162,7 @@ function LookupTable({
 }: {
   tab: "jobs" | "departments"
   role: Role
+  operatorName?: string
   items: string[][]
   canAdd?: boolean
   canEdit?: boolean
@@ -227,7 +229,7 @@ function LookupTable({
       />
       <section className="entity-table-shell">
         {rows.length ? (
-          <div className="table-scroll">
+          <div className="table-scroll" tabIndex={0} aria-label={`Scrollable ${tab} table`}>
             <table className="entity-table">
               <thead>
                 <tr>
@@ -1150,9 +1152,11 @@ export default function HumanResourcesPage({ role }: { role: Role }) {
           <i></i>
         </label>
       </div>
-      <div className="module-subnav">
+      <div className="module-subnav" role="tablist" aria-label="HR sections">
         {(["employees", "jobs", "departments"] as HrTab[]).map((item) => (
           <button
+            role="tab"
+            aria-selected={tab === item}
             className={tab === item ? "selected" : ""}
             onClick={() => setTab(item)}
             key={item}
@@ -1210,7 +1214,7 @@ export default function HumanResourcesPage({ role }: { role: Role }) {
           )}
           <section className="entity-table-shell">
             {rows.length ? (
-              <div className="table-scroll">
+              <div className="table-scroll" tabIndex={0} aria-label="Scrollable employee directory table">
                 <table className="entity-table hr-table">
                   <thead>
                     <tr>
@@ -1393,6 +1397,7 @@ export default function HumanResourcesPage({ role }: { role: Role }) {
         <LookupTable
           tab="departments"
           role={role}
+          operatorName={operatorName}
           items={lookups.departments}
           canAdd={canAddDept}
           canEdit={canEditDept}
@@ -1406,6 +1411,7 @@ export default function HumanResourcesPage({ role }: { role: Role }) {
         <LookupTable
           tab="jobs"
           role={role}
+          operatorName={operatorName}
           items={lookups.jobs}
           canAdd={canAddJob}
           canEdit={canEditJob}
