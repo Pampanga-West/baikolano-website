@@ -8,21 +8,48 @@ An intuitive, modern enterprise resource planning (ERP) platform designed to str
 
 🔗 **Website URL:** [https://baikolano-website-sandy.vercel.app](https://baikolano-website-sandy.vercel.app)
 
----
-
-### 👥 Team Members & Roles
-
-| Name | Role |
-| :--- | :--- |
-| **Marc Miguel Ramirez** | Scrum Master |
-| **Redge Rainier Sarmiento** | Tester |
-| **Eures Nivrem Tinoco** | BackEnd |
-| **Phil Emmanuel Hitalia** | Frontend |
-| **Joe Andre Roja** | DB Admin |
-
----
-
 </div>
+
+---
+
+## Development team
+
+<table align="center" width="100%">
+  <tr>
+    <td align="center" valign="top" width="20%">
+      <a href="https://github.com/GN68"><img src="https://github.com/GN68.png?size=160" width="80" height="80" alt="Marc Miguel Ramirez's GitHub profile picture" /></a><br />
+      <strong>Marc Miguel<br />Ramirez</strong><br />
+      <sub>Scrum Master</sub><br />
+      <a href="https://github.com/GN68">@GN68</a>
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://github.com/sarmientoredge11"><img src="https://github.com/sarmientoredge11.png?size=160" width="80" height="80" alt="Redge Rainier Sarmiento's GitHub profile picture" /></a><br />
+      <strong>Redge Rainier<br />Sarmiento</strong><br />
+      <sub>Tester</sub><br />
+      <a href="https://github.com/sarmientoredge11">@sarmientoredge11</a>
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://github.com/EuresTinoco"><img src="https://github.com/EuresTinoco.png?size=160" width="80" height="80" alt="Eures Nivrem Tinoco's GitHub profile picture" /></a><br />
+      <strong>Eures Nivrem<br />Tinoco</strong><br />
+      <sub>BackEnd</sub><br />
+      <a href="https://github.com/EuresTinoco">@EuresTinoco</a>
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://github.com/PhilHitalia"><img src="https://github.com/PhilHitalia.png?size=160" width="80" height="80" alt="Phil Emmanuel Hitalia's GitHub profile picture" /></a><br />
+      <strong>Phil Emmanuel<br />Hitalia</strong><br />
+      <sub>Frontend</sub><br />
+      <a href="https://github.com/PhilHitalia">@PhilHitalia</a>
+    </td>
+    <td align="center" valign="top" width="20%">
+      <a href="https://github.com/JoeAndreRoja"><img src="https://github.com/JoeAndreRoja.png?size=160" width="80" height="80" alt="Joe Andre Roja's GitHub profile picture" /></a><br />
+      <strong>Joe Andre<br />Roja</strong><br />
+      <sub>DB Admin</sub><br />
+      <a href="https://github.com/JoeAndreRoja">@JoeAndreRoja</a>
+    </td>
+  </tr>
+</table>
+
+---
 
 ## 📖 About The Project
 
